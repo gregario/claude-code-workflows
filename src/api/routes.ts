@@ -1,5 +1,5 @@
-import { validateToken, AuthResult } from "../auth/middleware";
-import { validate, CreateUserSchema, UpdateEmailSchema, CreateUserInput } from "./validation";
+import { validateToken } from "../auth/middleware";
+import { validate, CreateUserSchema, UpdateEmailSchema } from "./validation";
 
 export interface ApiResponse<T> {
   data?: T;
@@ -15,7 +15,7 @@ export function handleCreateUser(
     return { error: "Authentication required", code: "AUTH_REQUIRED" };
   }
 
-  const auth: AuthResult = validateToken(authHeader);
+  const auth = validateToken(authHeader);
   if (!auth.authenticated) {
     return { error: auth.error ?? "Authentication failed", code: "AUTH_FAILED" };
   }
@@ -26,11 +26,10 @@ export function handleCreateUser(
 
   const validation = validate(CreateUserSchema, body);
   if (!validation.success) {
-    return { error: validation.errors?.join("; ") ?? "Validation failed", code: "VALIDATION_ERROR" };
+    return { error: validation.errors.join("; "), code: "VALIDATION_ERROR" };
   }
 
-  const user = validation.data as CreateUserInput;
-  return { data: { id: `usr_${Date.now()}`, email: user.email } };
+  return { data: { id: `usr_${Date.now()}`, email: validation.data.email } };
 }
 
 export function handleUpdateEmail(
@@ -48,7 +47,7 @@ export function handleUpdateEmail(
 
   const validation = validate(UpdateEmailSchema, body);
   if (!validation.success) {
-    return { error: validation.errors?.join("; ") ?? "Validation failed", code: "VALIDATION_ERROR" };
+    return { error: validation.errors.join("; "), code: "VALIDATION_ERROR" };
   }
 
   return { data: { updated: true } };

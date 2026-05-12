@@ -19,11 +19,9 @@ export type CreateUserInput = z.infer<typeof CreateUserSchema>;
 export type UpdateEmailInput = z.infer<typeof UpdateEmailSchema>;
 export type PaginationInput = z.infer<typeof PaginationSchema>;
 
-export interface ValidationResult<T> {
-  success: boolean;
-  data: T | null;
-  errors: string[] | null;
-}
+export type ValidationResult<T> =
+  | { success: true; data: T; errors: null }
+  | { success: false; data: null; errors: string[] };
 
 export function validate<T>(schema: z.ZodSchema<T>, input: unknown): ValidationResult<T> {
   const result = schema.safeParse(input);
